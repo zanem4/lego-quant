@@ -1,0 +1,33 @@
+# deterministic runner
+
+# imports
+import json
+import sys
+import pprint
+import os
+
+def main(json_path: str):
+    
+    # open json file
+    with open(json_path, "r") as f:
+        data = json.load(f)
+    pprint.pprint(data)
+
+    # assign subdicts
+    name_map: dict = data["data"]["column_name_map"]
+    features: dict = data["features"]
+    financials: dict = data["financials"]
+    signal: dict = data["signal"]
+    symbols: list[str] = data["symbols"]
+    timeframes: dict = data["timeframes"]
+    trading: dict = data["trading"]
+
+    # create folders
+    main_path: str = f"output/{signal["name"]}"
+    for param in signal["params"]:
+        main_path += f"_{signal["params"][param]}"
+
+    print(main_path)
+
+if __name__ == "__main__":
+    main(sys.argv[1])

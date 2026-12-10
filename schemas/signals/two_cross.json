@@ -1,0 +1,15 @@
+{
+    "type": "object",
+    "properties": {
+        "feature_1": {
+            "type": "string",
+            "enum": ["fast_sma", "slow_sma"]
+        },
+        "feature_2": {
+            "type": "string",
+            "enum": ["fast_sma", "slow_sma"]
+        }
+    },
+    "required": ["feature_1", "feature_2"],
+    "additionalProperties": false
+}

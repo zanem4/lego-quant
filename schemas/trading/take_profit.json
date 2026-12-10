@@ -1,0 +1,23 @@
+{
+    "type": "object",
+    "properties": {
+        "type": {
+            "type": "string",
+            "enum": ["atr_multiplier", "fixed_amount"]
+        },
+        "source": {
+            "type": "string",
+            "enum": ["normalizing_atr", "none"]
+        },
+        "values": {
+            "type": "array",
+            "items": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1024.0
+            }
+        }
+    },
+    "required": ["type", "source", "values"],
+    "additionalProperties": false
+}
