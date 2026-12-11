@@ -1,0 +1,23 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "data": {"$ref": "data.schema.json"},
+      "symbols": {"$ref": "symbols.schema.json"},
+      "timeframes": {"$ref": "timeframes.schema.json"},
+      "features": {"$ref": "features.schema.json"},
+      "signal": {"$ref": "signal.schema.json"},
+      "financials": {"$ref": "financials.schema.json"},
+      "trading": {"$ref": "trading.schema.json"}
+    },
+    "required": [
+        "data", 
+        "symbols",
+        "timeframes",
+        "features",
+        "signal",
+        "financials",
+        "trading"
+    ],
+    "additionalProperties": false
+}

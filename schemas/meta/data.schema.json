@@ -1,0 +1,23 @@
+{
+    "type": "object",
+    "properties": {
+        "filetype": {
+            "type": "string",
+            "enum": ["parquet", "csv"]
+        },
+        "type": {
+            "type": "string",
+            "enum": ["bar", "tick"]
+        },
+        "column_name_map": {
+            "type": "object",
+            "$ref": "column_name_map.schema.json"
+        }
+    },
+    "required": [
+        "filetype",
+        "type",
+        "column_name_map"
+    ],
+    "additionalProperties": false
+}

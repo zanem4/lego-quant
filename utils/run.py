@@ -11,7 +11,10 @@ def main(json_path: str):
     # open json file
     with open(json_path, "r") as f:
         data = json.load(f)
-    pprint.pprint(data)
+    #pprint.pprint(data)
+
+    # validate all JSON against schemas
+    
 
     # assign subdicts
     name_map: dict = data["data"]["column_name_map"]
@@ -22,10 +25,15 @@ def main(json_path: str):
     timeframes: dict = data["timeframes"]
     trading: dict = data["trading"]
 
-    # create folders
+    # create main folder
     main_path: str = f"output/{signal["name"]}"
     for param in signal["params"]:
         main_path += f"_{signal["params"][param]}"
+    os.makedirs(main_path, exist_ok=True)
+
+    # save a copy of data to the main folder
+    with open(f"{main_path}/data.json", "w") as f:
+        json.dump(data, f, indent=4)
 
     print(main_path)
 
