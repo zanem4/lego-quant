@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "stop_loss": { 
+            "type": "object",
+            "$ref": "../trading/stop_loss.schema.json" 
+        },
+        "take_profit": { 
+            "type": "object",
+            "$ref": "../trading/take_profit.schema.json" 
+        },
+        "lifespan": { 
+            "type": "object",
+            "$ref": "../trading/lifespan.schema.json" 
+        },
+        "conditions": { 
+            "type": "object",
+            "$ref": "../trading/conditions.schema.json" 
+        }
+    }
+}

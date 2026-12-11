@@ -18,6 +18,40 @@
             }
         }
     },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "type": {
+                        "enum": ["atr_multiplier"]
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "source": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "type": {
+                        "enum": ["fixed_amount"]
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "source": {
+                        "enum": ["none"]
+                    }
+                }
+            }
+        }
+    ],
     "required": ["type", "source", "values"],
     "additionalProperties": false
 }

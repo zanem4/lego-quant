@@ -1,0 +1,35 @@
+{
+    "type": "object",
+    "properties": {
+        "starting_balance": { 
+            "type": "number",
+            "minimum": 1000.0,
+            "maximum": 10000000.0,
+            "default": 100000.0
+        },
+        "default_risk_pct": { 
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 50.0,
+            "default": 1.0
+        },
+        "round_trip_commission": { 
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 10.0,
+            "default": 5.0
+        },
+        "spread_column": { 
+            "type": "string",
+            "enum": ["spread_close", "ask_close", "bid_close"],
+            "default": "spread_close"
+        }
+    },
+    "required": [
+        "starting_balance",
+        "default_risk_pct",
+        "round_trip_commission",
+        "spread_column"
+    ],
+    "additionalProperties": false
+}

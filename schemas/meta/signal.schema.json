@@ -1,0 +1,17 @@
+{
+    "type": "object",
+    "properties": {
+        "name": { "type": "string" },
+        "params": { "type": "object" }
+    },
+    "oneOf": [
+        {
+            "properties": {
+                "name": {"const": "crossing"},
+                "params": {"$ref": "../signal/crossing.schema.json"}
+            }
+        }
+    ],
+    "required": ["name", "params"],
+    "additionalProperties": false
+}

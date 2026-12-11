@@ -11,7 +11,7 @@
         },
         "column_name_map": {
             "type": "object",
-            "$ref": "column_name_map.schema.json"
+            "$ref": "./column_name_map.schema.json"
         }
     },
     "required": [

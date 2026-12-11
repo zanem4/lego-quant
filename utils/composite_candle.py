@@ -10,7 +10,7 @@ def composite_candles(m1_bars: np.ndarray, timeframe_minutes: int) -> np.ndarray
     columns: list[str] = [
         "time", "open", "high", "low", "close", "volume",
         "bid_open", "bid_high", "bid_low", "bid_close",
-        "ask_open", "ask_high", "ask_low", "ask_close"
+        "ask_open", "ask_high", "ask_low", "ask_close", "spread_close"
     ]
     m1_df: pd.DataFrame = pd.DataFrame(m1_bars, columns=columns)
     m1_df["time"] = pd.to_datetime(m1_df["time"], unit="s") # unix seconds to datetime
@@ -35,14 +35,15 @@ def composite_candles(m1_bars: np.ndarray, timeframe_minutes: int) -> np.ndarray
         "ask_open": "first",
         "ask_high": "max",
         "ask_low": "min",
-        "ask_close": "last"
+        "ask_close": "last",
+        "spread_close": "mean"
     })
 
     # drop empty bins (weekends / session gaps), restore time as column
     htf_df = htf_df.dropna(subset=["open"]).reset_index()
 
     # match input: time back to unix seconds
-    htf_df["time"] = (htf_df["time"].astype("int64") // 10**9).astype(np.float32)
+    htf_df["time"] = (htf_df["time"].astype("int64") // 10**9).astype(np.float64)
 
     # convert to numpy
     return htf_df.to_numpy(dtype=np.float32)

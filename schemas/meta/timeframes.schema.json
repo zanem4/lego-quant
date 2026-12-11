@@ -1,0 +1,15 @@
+{
+    "type": "object",
+    "properties": {
+        "style": {
+            "type": "string",
+            "enum": ["independent", "dependent"]
+        },
+        "values": {
+            "type": "array",
+            "items": { "type": "integer" }
+        }
+    },
+    "required": ["style", "values"],
+    "additionalProperties": false
+}

@@ -1,0 +1,16 @@
+{
+    "type": "array",
+    "items": {
+        "type": "string",
+        "enum": [
+            "EUR_USD",
+            "GBP_USD",
+            "NZD_USD",
+            "AUD_USD",
+            "XAU_USD"
+        ],
+        "default": "EUR_USD"
+    },
+    "required": ["symbols"],
+    "additionalProperties": false
+}

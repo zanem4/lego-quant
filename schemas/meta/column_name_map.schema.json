@@ -5,20 +5,20 @@
             "type": "object",
             "properties": {
                 "time": { "type": "integer" },
-                "open": { "type": "number" },
-                "high": { "type": "number" },
-                "low": { "type": "number" },
-                "close": { "type": "number" },
+                "open": { "type": "integer" },
+                "high": { "type": "integer" },
+                "low": { "type": "integer" },
+                "close": { "type": "integer" },
                 "volume": { "type": "integer" },
-                "bid_open": { "type": "number" },
-                "bid_high": { "type": "number" },
-                "bid_low": { "type": "number" },
-                "bid_close": { "type": "number" },
-                "ask_open": { "type": "number" },
-                "ask_high": { "type": "number" },
-                "ask_low": { "type": "number" },
-                "ask_close": { "type": "number" },
-                "spread_close": { "type": "number" }
+                "bid_open": { "type": "integer" },
+                "bid_high": { "type": "integer" },
+                "bid_low": { "type": "integer" },
+                "bid_close": { "type": "integer" },
+                "ask_open": { "type": "integer" },
+                "ask_high": { "type": "integer" },
+                "ask_low": { "type": "integer" },
+                "ask_close": { "type": "integer" },
+                "spread_close": { "type": "integer" }
             },
             "required": [
                 "time",
@@ -35,8 +35,8 @@
             "type": "object",
             "properties": {
                 "time": { "type": "integer" },
-                "bid": { "type": "number" },
-                "ask": { "type": "number" },
+                "bid": { "type": "integer" },
+                "ask": { "type": "integer" },
                 "volume": { "type": "integer" }
             },
             "required": [
