@@ -8,47 +8,13 @@ import sys
 
 def semantic_validation(data: dict) -> None:
     
-    # feature validation
-    try:
-        feature_validation(data)
-    except Exception as e:
-        print(f"Feature validation failed: {e}")
-        sys.exit(1)
-
-    # signal validation
-    try:
-        signal_validation(data)
-    except Exception as e:
-        print(f"Signal validation failed: {e}")
-        sys.exit(1)
-
-    # trading validation
-    try:
-        trading_validation(data)
-    except Exception as e:
-        print(f"Trading validation failed: {e}")
-        sys.exit(1)
-
-    # data validation
-    try:
-        data_validation(data)
-    except Exception as e:
-        print(f"Data validation failed: {e}")
-        sys.exit(1)
-
-    # timeframe validation
-    try:
-        timeframe_validation(data)
-    except Exception as e:
-        print(f"Timeframe validation failed: {e}")
-        sys.exit(1)
-
-    # computational feasibility
-    try:
-        computational_feasibility(data)
-    except Exception as e:
-        print(f"Computational feasibility failed: {e}")
-        sys.exit(1)
+    # each function required (exceptions auto-raised)
+    feature_validation(data)
+    signal_validation(data)
+    trading_validation(data)
+    data_validation(data)
+    timeframe_validation(data)
+    computational_feasibility(data)
 
 def feature_validation(data: dict) -> None:
     
@@ -65,22 +31,29 @@ def feature_validation(data: dict) -> None:
             raise NameError(f"Feature {feature['name']} is named as a data column")
 
 def signal_validation(data: dict) -> None:
-    
-    # validate that referenced features exist
-    for feature in data["signal"]["params"]:
-        if feature not in data["features"]:
+
+    # get feature names
+    feature_names = {feature["name"] for feature in data["features"]}
+
+    # get used features
+    used_features: list[str] = list(data["signal"]["params"].values())
+
+    # ensure all used features are defined
+    for feature in used_features:
+        if feature not in feature_names:
             raise NameError(f"Feature {feature} is not defined")
 
-    # ensure that a signal does not compare against itself
-    used_features: list[str] = []
-    for feature in data["signal"]["params"]:
-        if feature in used_features:
-            raise NameError(f"Feature {feature} is compared against itself")
-        used_features.append(feature)
+    # ensure all used features are unique
+    if len(used_features) != len(set(used_features)):
+        raise NameError("Signal compares a feature against itself")
 
 def trading_validation(data: dict) -> None:
     
     # if atr used for stops/targets, verify atr is defined
+    features = {
+        feature["name"]: feature
+        for feature in data["features"]
+    }
     feature_names: list[str] = [feature["name"] for feature in data["features"]]
 
     # check stops
@@ -88,12 +61,16 @@ def trading_validation(data: dict) -> None:
     stop_source: str = data["trading"]["stop_loss"]["source"]
     if stop_type == "atr_multiplier" and stop_source not in feature_names:
         raise NameError(f"ATR is not defined for an ATR-based stop loss")
+    if features[stop_source]["function"] != "atr":
+        raise NameError(f"Stop source {stop_source} must be an ATR feature")
 
     # check targets
     target_type: str = data["trading"]["take_profit"]["type"]
     target_source: str = data["trading"]["take_profit"]["source"]
     if target_type == "atr_multiplier" and target_source not in feature_names:
         raise NameError(f"ATR is not defined for an ATR-based take profit")
+    if features[target_source]["function"] != "atr":
+        raise NameError(f"Target source {target_source} must be an ATR feature")
 
     # for pairwise stop/targets, ensure array sizes are equal and non-zero
     stop_values: list[float] = data["trading"]["stop_loss"]["values"]
@@ -129,11 +106,11 @@ def data_validation(data: dict) -> None:
 def timeframe_validation(data: dict) -> None:
     
     # all timeframes are unique and non-negative
-    timeframes: list[str] = list(data["timeframes"].keys())
+    timeframes = data["timeframes"]["values"]
     if len(timeframes) != len(set(timeframes)):
         raise ValueError("Timeframes must be unique")
-    if any(timeframe < 0 for timeframe in timeframes):
-        raise ValueError("Timeframes must be non-negative")
+    if any(tf <= 0 for tf in timeframes):
+        raise ValueError("Timeframes must be positive")
 
 def computational_feasibility(data: dict) -> None:
     
@@ -146,27 +123,22 @@ def computational_feasibility(data: dict) -> None:
     target_values: list[float] = data["trading"]["take_profit"]["values"]
     lifespan_values: list[int] = data["trading"]["lifespan"]["values"]
 
+    # calculate number of experiments per timeframe
     if stop_target_grouping == "pairwise":
-        stop_target_pairs: int = len(stop_values) * len(target_values)
-        
-        # pairwise keeps the 1:1 relationship
-        if lifespan_grouping == "pairwise":
-            total_experiments: int = stop_target_pairs
-        
-        # for cartesian, each stop-target pair per lifespan
-        else:
-            lifespan_pairs: int = len(data["trading"]["lifespan"]["values"])
-            total_experiments: int = stop_target_pairs * lifespan_pairs
-    
-    # cartesian product of len of stop and target arrays
+        stop_target_pairs = len(stop_values)
     else:
+        stop_target_pairs = len(stop_values) * len(target_values)
 
-        # cartesian product
-        stop_target_pairs: int = len(stop_values) * len(target_values)
+    if lifespan_grouping == "pairwise":
+        if len(lifespan_values) != stop_target_pairs:
+            raise ValueError("Incompatible lifespan grouping")
 
-        if lifespan_grouping == "pairwise":
-            total_experiments: int = stop_target_pairs
-        else:
-            lifespan_pairs: int = len(data["trading"]["lifespan"]["values"])
-            total_experiments: int = stop_target_pairs * lifespan_pairs
+        total_experiments = stop_target_pairs
+    else:
+        total_experiments = stop_target_pairs * len(lifespan_values)
+
+    # find number of total experiments on all timeframes
+    if data["timeframes"]["style"] == "independent":
+        total_experiments *= len(data["timeframes"]["values"])
+
     
