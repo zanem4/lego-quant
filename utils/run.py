@@ -1,10 +1,13 @@
 # deterministic runner
 
-# imports
+# module imports
 import json
 import sys
 import pprint
 import os
+
+# function imports
+from json_validation import validate_json
 
 def main(json_path: str):
     
@@ -14,7 +17,12 @@ def main(json_path: str):
     #pprint.pprint(data)
 
     # validate all JSON against schemas
-    
+    try:
+        validate_json(data)
+        print("JSON is valid")
+    except Exception as e:
+        print(f"JSON is invalid: {e}")
+        sys.exit(1)
 
     # assign subdicts
     name_map: dict = data["data"]["column_name_map"]
