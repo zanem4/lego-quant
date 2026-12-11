@@ -8,6 +8,7 @@ import os
 
 # function imports
 from json_validation import validate_json
+from semantic_validation import semantic_validation
 
 def main(json_path: str):
     
@@ -22,6 +23,14 @@ def main(json_path: str):
         print("JSON is valid")
     except Exception as e:
         print(f"JSON is invalid: {e}")
+        sys.exit(1)
+
+    # semantic validation
+    try:
+        semantic_validation(data)
+        print("Semantic validation passed")
+    except Exception as e:
+        print(f"Semantic validation failed: {e}")
         sys.exit(1)
 
     # assign subdicts
