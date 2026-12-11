@@ -9,7 +9,7 @@
             "type": "string",
             "enum": ["pairwise", "cartesian"]
         },
-        "simulatenous_hits": {
+        "simultaneous_hits": {
             "type": "string",
             "enum": ["stop_first", "lifespan_first"]
         },
@@ -22,7 +22,7 @@
     "required": [
         "stop_target_grouping",
         "lifespan_grouping",
-        "simulatenous_hits",
+        "simultaneous_hits",
         "max_concurrent_trades"
     ],
     "additionalProperties": false

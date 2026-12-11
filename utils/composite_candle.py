@@ -36,7 +36,7 @@ def composite_candles(m1_bars: np.ndarray, timeframe_minutes: int) -> np.ndarray
         "ask_high": "max",
         "ask_low": "min",
         "ask_close": "last",
-        "spread_close": "mean"
+        "spread_close": "last"
     })
 
     # drop empty bins (weekends / session gaps), restore time as column
