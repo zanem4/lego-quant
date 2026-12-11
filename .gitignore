@@ -2,3 +2,5 @@
 /testing_json/
 /bar_data/
 /tick_data/
+/tests/
+/utils/__pycache__/
