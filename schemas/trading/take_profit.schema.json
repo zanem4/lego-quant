@@ -6,8 +6,7 @@
             "enum": ["atr_multiplier", "fixed_amount"]
         },
         "source": {
-            "type": "string",
-            "enum": ["normalizing_atr", "none"]
+            "type": "string"
         },
         "values": {
             "type": "array",

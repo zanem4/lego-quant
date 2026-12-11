@@ -46,4 +46,4 @@ def composite_candles(m1_bars: np.ndarray, timeframe_minutes: int) -> np.ndarray
     htf_df["time"] = (htf_df["time"].astype("int64") // 10**9).astype(np.float64)
 
     # convert to numpy
-    return htf_df.to_numpy(dtype=np.float32)
+    return htf_df.to_numpy(dtype=np.float64)

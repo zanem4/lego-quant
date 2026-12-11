@@ -20,8 +20,8 @@
                     "params": {"$ref": "../features/atr.schema.json"}
                 }
             }
-        ]
-    },
-    "required": ["name", "function", "params"],
-    "additionalProperties": false
+        ],
+        "required": ["name", "function", "params"],
+        "additionalProperties": false
+    }
 }

@@ -17,5 +17,12 @@
             "type": "object",
             "$ref": "../trading/conditions.schema.json" 
         }
-    }
+    },
+    "required": [
+        "stop_loss",
+        "take_profit",
+        "lifespan",
+        "conditions"
+    ],
+    "additionalProperties": false
 }

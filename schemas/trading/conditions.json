@@ -1,0 +1,29 @@
+{
+    "type": "object",
+    "properties": {
+        "stop_target_grouping": {
+            "type": "string",
+            "enum": ["pairwise", "cartesian"]
+        },
+        "lifespan_grouping": {
+            "type": "string",
+            "enum": ["pairwise", "cartesian"]
+        },
+        "simulatenous_hits": {
+            "type": "string",
+            "enum": ["stop_first", "lifespan_first"]
+        },
+        "max_concurrent_trades": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+        }
+    },
+    "required": [
+        "stop_target_grouping",
+        "lifespan_grouping",
+        "simulatenous_hits",
+        "max_concurrent_trades"
+    ],
+    "additionalProperties": false
+}

@@ -8,7 +8,7 @@
         {
             "properties": {
                 "name": {"const": "crossing"},
-                "params": {"$ref": "../signal/crossing.schema.json"}
+                "params": {"$ref": "../signals/crossing.schema.json"}
             }
         }
     ],
