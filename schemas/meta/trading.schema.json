@@ -16,13 +16,18 @@
         "conditions": { 
             "type": "object",
             "$ref": "../trading/conditions.schema.json" 
+        },
+        "financials": { 
+            "type": "object",
+            "$ref": "../trading/financials.schema.json" 
         }
     },
     "required": [
         "stop_loss",
         "take_profit",
         "lifespan",
-        "conditions"
+        "conditions",
+        "financials"
     ],
     "additionalProperties": false
 }

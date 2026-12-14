@@ -61,7 +61,7 @@ def trading_validation(data: dict) -> None:
     stop_source: str = data["trading"]["stop_loss"]["source"]
     if stop_type == "atr_multiplier" and stop_source not in feature_names:
         raise NameError(f"ATR is not defined for an ATR-based stop loss")
-    if features[stop_source]["function"] != "atr":
+    if stop_type == "atr_multiplier" and features[stop_source]["function"] != "atr":
         raise NameError(f"Stop source {stop_source} must be an ATR feature")
 
     # check targets
@@ -69,7 +69,7 @@ def trading_validation(data: dict) -> None:
     target_source: str = data["trading"]["take_profit"]["source"]
     if target_type == "atr_multiplier" and target_source not in feature_names:
         raise NameError(f"ATR is not defined for an ATR-based take profit")
-    if features[target_source]["function"] != "atr":
+    if target_type == "atr_multiplier" and features[target_source]["function"] != "atr":
         raise NameError(f"Target source {target_source} must be an ATR feature")
 
     # for pairwise stop/targets, ensure array sizes are equal and non-zero
@@ -86,7 +86,7 @@ def trading_validation(data: dict) -> None:
     lifespan_grouping: str = data["trading"]["conditions"]["lifespan_grouping"]
     if len(lifespan_values) == 0:
         raise ValueError("Lifespan values array must be non-empty for pairwise lifespan grouping")
-    if lifespan_grouping == "pairwise" and (len(stop_values) != len(target_values) != len(lifespan_values)):
+    if lifespan_grouping == "pairwise" and (len(stop_values) != len(target_values)) and (len(stop_values) != len(lifespan_values)):
         raise ValueError("Stop, target, and lifespan values arrays must be the same size for pairwise lifespan grouping")
 
 def data_validation(data: dict) -> None:

@@ -7,7 +7,6 @@
     	"timeframes": {"$ref": "./timeframes.schema.json"},
     	"features": {"$ref": "./features.schema.json"},
     	"signal": {"$ref": "./signal.schema.json"},
-    	"financials": {"$ref": "./financials.schema.json"},
     	"trading": {"$ref": "./trading.schema.json"}
     },
     "required": [
@@ -16,7 +15,6 @@
         "timeframes",
         "features",
         "signal",
-        "financials",
         "trading"
     ],
     "additionalProperties": false

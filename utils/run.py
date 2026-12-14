@@ -3,12 +3,13 @@
 # module imports
 import json
 import sys
-import pprint
 import os
+import glob
 
 # function imports
 from json_validation import validate_json
 from semantic_validation import semantic_validation
+from dag import generate_dag
 
 def main(json_path: str):
     
@@ -34,25 +35,27 @@ def main(json_path: str):
         sys.exit(1)
 
     # assign subdicts
-    name_map: dict = data["data"]["column_name_map"]
-    features: dict = data["features"]
-    financials: dict = data["financials"]
     signal: dict = data["signal"]
-    symbols: list[str] = data["symbols"]
-    timeframes: dict = data["timeframes"]
-    trading: dict = data["trading"]
 
-    # create main folder
+    # create main folder. append a _N if test already exists
     main_path: str = f"output/{signal["name"]}"
     for param in signal["params"]:
         main_path += f"_{signal["params"][param]}"
-    os.makedirs(main_path, exist_ok=True)
+    try:
+        os.makedirs(main_path, exist_ok=False)
+    except OSError:
+        # get count of folders with main_path and increment
+        count: int = len(glob.glob(f"output/{signal["name"]}*"))
+        main_path += f"_{count}"
+        os.makedirs(main_path, exist_ok=False)
 
     # save a copy of data to the main folder
     with open(f"{main_path}/data.json", "w") as f:
         json.dump(data, f, indent=4)
 
-    print(main_path)
+    # generate directed acyclic graph + PNG under this run's folder
+    dag = generate_dag(data, out_path=f"{main_path}/dag.png")
+    print(dag)
 
 if __name__ == "__main__":
     main(sys.argv[1])

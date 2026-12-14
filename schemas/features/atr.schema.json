@@ -8,9 +8,26 @@
             "default": 13
         },
         "source": {
-            "type": "string",
-            "enum": ["open", "high", "low", "close", "volume"],
-            "default": "close"
+            "type": "object",
+            "properties": {
+                "high": {
+                    "type": "string",
+                    "enum": ["high", "bid_high", "ask_high"],
+                    "default": "high"
+                },
+                "low": {
+                    "type": "string",
+                    "enum": ["low", "bid_low", "ask_low"],
+                    "default": "low"
+                },
+                "close": {
+                    "type": "string",
+                    "enum": ["close", "bid_close", "ask_close"],
+                    "default": "close"
+                }
+            },
+            "required": ["high", "low", "close"],
+            "additionalProperties": false
         },
         "smoothing": {
             "type": "string",
