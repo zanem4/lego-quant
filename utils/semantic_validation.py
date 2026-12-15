@@ -18,22 +18,15 @@ def semantic_validation(data: dict) -> None:
 
 def feature_validation(data: dict) -> None:
     
-    # ensure all features are named uniquely
-    feature_names: list[str] = []
-    for feature in data["features"]:
-        if feature["name"] in feature_names:
-            raise NameError(f"Feature {feature['name']} is not named uniquely")
-        feature_names.append(feature["name"])
-
-    # ensure all features aren't named as data columns
-    for feature in data["features"]:
-        if feature["name"] in data["data"]["column_name_map"]:
-            raise NameError(f"Feature {feature['name']} is named as a data column")
+    # keys are unique by construction; ensure none collide with data columns
+    for name in data["features"]:
+        if name in data["data"]["column_name_map"]:
+            raise NameError(f"Feature {name} is named as a data column")
 
 def signal_validation(data: dict) -> None:
 
-    # get feature names
-    feature_names = {feature["name"] for feature in data["features"]}
+    # feature names are the object keys
+    feature_names = set(data["features"])
 
     # get used features
     used_features: list[str] = list(data["signal"]["params"].values())
@@ -50,11 +43,8 @@ def signal_validation(data: dict) -> None:
 def trading_validation(data: dict) -> None:
     
     # if atr used for stops/targets, verify atr is defined
-    features = {
-        feature["name"]: feature
-        for feature in data["features"]
-    }
-    feature_names: list[str] = [feature["name"] for feature in data["features"]]
+    features = data["features"]
+    feature_names = set(features)
 
     # check stops
     stop_type: str = data["trading"]["stop_loss"]["type"]

@@ -13,18 +13,18 @@ from json_validation import validate_json
 from semantic_validation import semantic_validation
 from dag import generate_dag
 from get_data import get_data
-from calculate_features import calculate_features
+from calculate_features import calculate_feature
 
 def main(json_path: str):
     
     # open json file
     with open(json_path, "r") as f:
-        data = json.load(f)
+        spec_json = json.load(f)
     #pprint.pprint(data)
 
     # validate all JSON against schemas
     try:
-        validate_json(data)
+        validate_json(spec_json)
         print("JSON is valid")
     except Exception as e:
         print(f"JSON is invalid: {e}")
@@ -32,14 +32,14 @@ def main(json_path: str):
 
     # semantic validation
     try:
-        semantic_validation(data)
+        semantic_validation(spec_json)
         print("Semantic validation passed")
     except Exception as e:
         print(f"Semantic validation failed: {e}")
         sys.exit(1)
 
     # assign subdicts
-    signal: dict = data["signal"]
+    signal: dict = spec_json["signal"]
 
     # create main folder. append a _N if test already exists
     main_path: str = f"output/{signal["name"]}"
@@ -55,25 +55,54 @@ def main(json_path: str):
 
     # save a copy of data to the main folder
     with open(f"{main_path}/data.json", "w") as f:
-        json.dump(data, f, indent=4)
+        json.dump(spec_json, f, indent=4)
 
     # generate directed acyclic graph + PNG under this run's folder
-    dag: dict = generate_dag(data, out_path=f"{main_path}/dag.png")
+    dag: dict = generate_dag(spec_json, out_path=f"{main_path}/dag.png")
     for key, value in dag.items():
         print(f"{key}: {value}, {type(value)}\n")
 
     # executor works off dag and base JSON only
-    executor(dag, data)
+    executor(dag, spec_json)
 
-def executor(dag: dict, data: dict):
+def executor(dag: dict, spec_json: dict):
 
-    # get required data columns & verify shape
-    data_cols: list[pa.Table] = get_data(dag, data)
-    if len(data_cols) != len(dag["groups"]["data"]):
-        raise ValueError("Number of data columns does not match number of data groups")
+    # get data
+    bar_data: np.ndarray = get_data(dag, spec_json)
+    col_map: dict = spec_json["data"]["column_name_map"]
 
-    # calculate features
-    features: list[np.ndarray] = calculate_features(dag, data, data_cols)
+    main: dict = {}
+
+    for node in dag["order"]:
+
+        # get col from bar data
+        if node in dag["groups"]["data"]:
+            index: int = col_map[node]
+            main[node]: np.ndarray = bar_data[:, index]
+
+        # calculate feature
+        elif node in dag["groups"]["features"]:
+            
+            # get feature reqs from inbound edges
+            requirements: list[str] = []
+            for edge in dag["edges"]:
+                if edge[1] == node:
+                    requirements.append(edge[0])
+            
+            # assert all requirements already in main dict
+            assert all(req in main.keys() for req in requirements), f"Requirement {requirements} not found in main"
+
+            # calculate feature
+            main[node]: np.ndarray = calculate_feature(dag, spec_json, main, requirements, node)
+            print(f"{node}: {main[node][:50]}...\n")
+
+        # determine signal instances
+        elif node in dag["groups"]["signal"]:
+            pass
+
+        # execute trade at signal instances
+        elif node in dag["groups"]["trading"]:
+            pass
 
 if __name__ == "__main__":
     main(sys.argv[1])

@@ -7,7 +7,7 @@ import pyarrow as pa
 import glob
 import os
 
-def get_data(dag: dict, data: dict) -> list[pa.Table]:
+def get_data(dag: dict, data: dict) -> np.ndarray:
 
     # read in datafile
 
@@ -36,13 +36,4 @@ def get_data(dag: dict, data: dict) -> list[pa.Table]:
 
     # to do: handle CSV inputs?
 
-    # prep arrays
-    col_map: dict = data["data"]["column_name_map"]
-    data_cols: list[pa.Table] = []
-
-    # look up index in col_map and add to list
-    for col_name in dag["groups"]["data"]:
-        index: int = col_map[col_name]
-        data_cols.append(bar_data.column(index))
-
-    return data_cols
+    return bar_data.to_pandas().to_numpy()

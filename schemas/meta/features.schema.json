@@ -1,27 +1,26 @@
 {
-    "type": "array",
-    "items": {
+    "type": "object",
+    "additionalProperties": {
         "type": "object",
         "properties": {
-            "name": { "type": "string" },
             "function": { "type": "string" },
             "params": { "type": "object" }
         },
         "oneOf": [
-            {
-                "properties": {
-                    "function": {"const": "sma"},
-                    "params": {"$ref": "../features/sma.schema.json"}
+            { 
+                "properties": { 
+                    "function": {"const": "sma"}, 
+                    "params": {"$ref": "../features/sma.schema.json"} 
                 }
             },
-            {
-                "properties": {
-                    "function": {"const": "atr"},
-                    "params": {"$ref": "../features/atr.schema.json"}
+            { 
+                "properties": { 
+                    "function": {"const": "atr"}, 
+                    "params": {"$ref": "../features/atr.schema.json"} 
                 }
             }
         ],
-        "required": ["name", "function", "params"],
+        "required": ["function", "params"],
         "additionalProperties": false
     }
 }

@@ -33,8 +33,8 @@ def generate_dag(data: dict, out_path: str | None = None) -> list:
     }
 
     # features: each feature depends on its params.source (str | list | dict)
-    for f in data["features"]:
-        name = f["name"]
+    # keys are feature names (object map, not array)
+    for name, f in data["features"].items():
         preds = _preds(f["params"]["source"])
         ts.add(name, *preds)
         groups["features"].add(name)

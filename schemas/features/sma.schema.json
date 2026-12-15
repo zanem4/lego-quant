@@ -8,15 +8,8 @@
             "default": 13
         },
         "source": {
-            "type": "array",
-            "items": {
-                "type": "string",
-                "enum": ["open", "high", "low", "close", "volume"]
-            },
-            "minItems": 1,
-            "maxItems": 4,
-            "uniqueItems": true,
-            "default": ["close"]
+            "type": "string",
+            "enum": ["open", "high", "low", "close", "volume"]
         }
     },
     "required": ["period", "source"],
