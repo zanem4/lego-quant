@@ -53,10 +53,13 @@ def generate_dag(data: dict, out_path: str | None = None) -> list:
     # trading legs that reference a feature source
     for leg in ("stop_loss", "take_profit"):
         t = data["trading"][leg]
-        if "source" in t:
+        groups["trading"].add(leg)
+
+        if t["type"] == "atr_multiplier":
             ts.add(leg, t["source"])
-            groups["trading"].add(leg)
             edges.append((t["source"], leg))
+        else:
+            ts.add(leg)
 
     # financials depend on spread column
     fin = data["trading"]["financials"]
@@ -76,7 +79,11 @@ def generate_dag(data: dict, out_path: str | None = None) -> list:
     if out_path is not None:
         _render_dag(edges, groups, out_path)
 
-    return order
+    return {
+        "order": order,
+        "groups": groups,
+        "edges": edges,
+    }
 
 
 def _render_dag(
@@ -97,7 +104,7 @@ def _render_dag(
         nodesep="0.3",
         ranksep="1.2",
         pad="0.4",
-        dpi="300"
+        dpi="250"
     )
     g.attr(
         "node", 

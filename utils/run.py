@@ -5,11 +5,15 @@ import json
 import sys
 import os
 import glob
+import pyarrow as pa
+import numpy as np
 
 # function imports
 from json_validation import validate_json
 from semantic_validation import semantic_validation
 from dag import generate_dag
+from get_data import get_data
+from calculate_features import calculate_features
 
 def main(json_path: str):
     
@@ -54,8 +58,22 @@ def main(json_path: str):
         json.dump(data, f, indent=4)
 
     # generate directed acyclic graph + PNG under this run's folder
-    dag = generate_dag(data, out_path=f"{main_path}/dag.png")
-    print(dag)
+    dag: dict = generate_dag(data, out_path=f"{main_path}/dag.png")
+    for key, value in dag.items():
+        print(f"{key}: {value}, {type(value)}\n")
+
+    # executor works off dag and base JSON only
+    executor(dag, data)
+
+def executor(dag: dict, data: dict):
+
+    # get required data columns & verify shape
+    data_cols: list[pa.Table] = get_data(dag, data)
+    if len(data_cols) != len(dag["groups"]["data"]):
+        raise ValueError("Number of data columns does not match number of data groups")
+
+    # calculate features
+    features: list[np.ndarray] = calculate_features(dag, data, data_cols)
 
 if __name__ == "__main__":
     main(sys.argv[1])
