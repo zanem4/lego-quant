@@ -6,7 +6,7 @@ import importlib
 import os
 import inspect
 
-def signal_instances(spec_json: dict, main: dict, requirements: list[str], node: str) -> np.ndarray:
+def signal_instances(spec_json: dict, main_subset: dict, node: str) -> np.ndarray:
 
     # name lives on signal; params maps role → feature key in main
     base_function: str = spec_json["signal"]["name"]
@@ -18,15 +18,14 @@ def signal_instances(spec_json: dict, main: dict, requirements: list[str], node:
     sig: inspect.Signature = inspect.signature(function)
 
     # each sig param → series from main via JSON role mapping
-    subset: dict = {req: main[req] for req in requirements}
     kwargs: dict = {}
     for name in sig.parameters:
         if name not in params:
             raise ValueError(f"Parameter {name} not found in signal params")
         key = params[name]
-        if key not in main:
-            raise ValueError(f"Feature {key} not found in main")
-        kwargs[name] = main[key]
+        if key not in main_subset:
+            raise ValueError(f"Feature {key} not found in main subset")
+        kwargs[name] = main_subset[key]
 
     # call function
     return function(**kwargs)
