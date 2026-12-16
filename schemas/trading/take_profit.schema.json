@@ -8,6 +8,10 @@
         "source": {
             "type": "string"
         },
+        "relative_to": {
+            "type": "string",
+            "enum": ["entries"]
+        },
         "values": {
             "type": "array",
             "items": {
@@ -52,6 +56,11 @@
             }
         }
     ],
-    "required": ["type", "source", "values"],
+    "required": [
+        "type",
+        "source",
+        "relative_to",
+        "values"
+    ],
     "additionalProperties": false
 }

@@ -11,13 +11,21 @@
         },
         "column_name_map": {
             "type": "object",
-            "$ref": "./column_name_map.schema.json"
+            "$ref": "../data/column_name_map.schema.json"
+        },
+        "symbols": {
+            "$ref": "../data/symbols.schema.json"
+        },
+        "timeframes": {
+            "$ref": "../data/timeframes.schema.json"
         }
     },
     "required": [
         "filetype",
         "type",
-        "column_name_map"
+        "column_name_map",
+        "symbols",
+        "timeframes"
     ],
     "additionalProperties": false
 }

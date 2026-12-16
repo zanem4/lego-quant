@@ -1,0 +1,39 @@
+{
+    "type": "object",
+    "properties": {
+        "lifespan": {
+            "type": "object",
+            "$ref": "../sim_logic/lifespan.schema.json"
+        },
+        "financials": {
+            "type": "object",
+            "$ref": "../sim_logic/financials.schema.json"
+        },
+        "stop_target_grouping": {
+            "type": "object",
+            "$ref": "../sim_logic/stop_target_grouping.schema.json"
+        },
+        "experiment_grouping": {
+            "type": "object",
+            "$ref": "../sim_logic/experiment_grouping.schema.json"
+        },
+        "simultaneous_hits": {
+            "type": "string",
+            "enum": ["stop_first", "lifespan_first"]
+        },
+        "max_concurrent_trades": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8192
+        }
+    },
+    "required": [
+        "lifespan",
+        "financials",
+        "stop_target_grouping",
+        "experiment_grouping",
+        "simultaneous_hits",
+        "max_concurrent_trades"
+    ],
+    "additionalProperties": false
+}

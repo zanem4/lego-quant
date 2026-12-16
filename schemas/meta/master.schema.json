@@ -3,19 +3,15 @@
     "type": "object",
     "properties": {
     	"data": {"$ref": "./data.schema.json"},
-    	"symbols": {"$ref": "./symbols.schema.json"},
-    	"timeframes": {"$ref": "./timeframes.schema.json"},
     	"features": {"$ref": "./features.schema.json"},
-    	"signal": {"$ref": "./signal.schema.json"},
-    	"trading": {"$ref": "./trading.schema.json"}
+    	"trading": {"$ref": "./trading.schema.json"},
+    	"sim_logic": {"$ref": "./sim_logic.schema.json"}
     },
     "required": [
-        "data", 
-        "symbols",
-        "timeframes",
+        "data",
         "features",
-        "signal",
-        "trading"
+        "trading",
+        "sim_logic"
     ],
     "additionalProperties": false
 }

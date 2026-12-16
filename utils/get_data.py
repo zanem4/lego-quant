@@ -16,7 +16,7 @@ def get_data(dag: dict, data: dict) -> np.ndarray:
         if data["data"]["type"] == "bar":
             parquet_files = glob.glob(os.path.join("bar_data", "*.parquet"))
             for file in parquet_files:
-                if data["symbols"][0] in file:
+                if data["data"]["symbols"][0] in file:
                     datafile = file
                     break
 
@@ -29,7 +29,7 @@ def get_data(dag: dict, data: dict) -> np.ndarray:
 
         # to do: handle the subfolders for tick data and parquet appending
         elif data["data"]["type"] == "tick":
-            parquet_folders = glob.glob(os.path.join("tick_data", f"{data["symbols"][0]}*"))
+            parquet_folders = glob.glob(os.path.join("tick_data", f"{data["data"]["symbols"][0]}*"))
             for folder in parquet_folders:
                 datafile = glob.glob(os.path.join(folder, "*.parquet"))[0]
                 break

@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "stop_source": {
+            "type": "string"
+        },
+        "target_source": {
+            "type": "string"
+        },
+        "grouping_method": {
+            "type": "string",
+            "enum": ["pairwise", "cartesian"]
+        }
+    },
+    "required": [
+        "stop_source",
+        "target_source",
+        "grouping_method"
+    ],
+    "additionalProperties": false
+}

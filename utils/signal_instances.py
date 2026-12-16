@@ -3,14 +3,13 @@
 # imports
 import numpy as np
 import importlib
-import os
 import inspect
 
 def signal_instances(spec_json: dict, inputs: dict) -> np.ndarray:
 
     # name lives on signal; params maps role → feature key in main
-    base_function: str = spec_json["signal"]["name"]
-    params: dict = spec_json["signal"]["params"]
+    base_function: str = spec_json["trading"]["signal"]["name"]
+    params: dict = spec_json["trading"]["signal"]["params"]
 
     # import signal function & get signature
     module = importlib.import_module(f"signals.{base_function}")

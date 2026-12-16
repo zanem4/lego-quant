@@ -2,10 +2,6 @@
 
 # takes the valid JSON structure and validates its usability
 
-# imports
-import json
-import sys
-
 def semantic_validation(data: dict) -> None:
     
     # each function required (exceptions auto-raised)
@@ -29,7 +25,7 @@ def signal_validation(data: dict) -> None:
     feature_names = set(data["features"])
 
     # get used features
-    used_features: list[str] = list(data["signal"]["params"].values())
+    used_features: list[str] = list(data["trading"]["signal"]["params"].values())
 
     # ensure all used features are defined
     for feature in used_features:
@@ -45,6 +41,17 @@ def trading_validation(data: dict) -> None:
     # if atr used for stops/targets, verify atr is defined
     features = data["features"]
     feature_names = set(features)
+    columns = data["data"]["column_name_map"]
+
+    # entries: signal_source matches signal node; price source is a data column
+    entries = data["trading"]["entries"]
+    if entries["signal_source"] != data["trading"]["signal"]["name"]:
+        raise NameError(
+            f"entries.signal_source {entries['signal_source']} "
+            f"does not match signal name {data['trading']['signal']['name']}"
+        )
+    if entries["source"] not in columns:
+        raise NameError(f"entries.source {entries['source']} is not a data column")
 
     # check stops
     stop_type: str = data["trading"]["stop_loss"]["type"]
@@ -53,6 +60,8 @@ def trading_validation(data: dict) -> None:
         raise NameError(f"ATR is not defined for an ATR-based stop loss")
     if stop_type == "atr_multiplier" and features[stop_source]["function"] != "atr":
         raise NameError(f"Stop source {stop_source} must be an ATR feature")
+    if data["trading"]["stop_loss"]["relative_to"] != "entries":
+        raise NameError("stop_loss.relative_to must be entries")
 
     # check targets
     target_type: str = data["trading"]["take_profit"]["type"]
@@ -61,23 +70,26 @@ def trading_validation(data: dict) -> None:
         raise NameError(f"ATR is not defined for an ATR-based take profit")
     if target_type == "atr_multiplier" and features[target_source]["function"] != "atr":
         raise NameError(f"Target source {target_source} must be an ATR feature")
+    if data["trading"]["take_profit"]["relative_to"] != "entries":
+        raise NameError("take_profit.relative_to must be entries")
 
     # for pairwise stop/targets, ensure array sizes are equal and non-zero
     stop_values: list[float] = data["trading"]["stop_loss"]["values"]
     target_values: list[float] = data["trading"]["take_profit"]["values"]
-    stop_target_grouping: str = data["trading"]["conditions"]["stop_target_grouping"]
+    # grouping is an object; method lives on grouping_method
+    stop_target_grouping: str = data["sim_logic"]["stop_target_grouping"]["grouping_method"]
     if len(stop_values) == 0 or len(target_values) == 0:
         raise ValueError("Stop and target values arrays must be non-empty for pairwise grouping")
     if stop_target_grouping == "pairwise" and (len(stop_values) != len(target_values)):
         raise ValueError("Stop and target values arrays must be the same size for pairwise grouping")
 
-    # for pairwise lifespan grouping, ensure stops=targets=lifespans
-    lifespan_values: list[int] = data["trading"]["lifespan"]["values"]
-    lifespan_grouping: str = data["trading"]["conditions"]["lifespan_grouping"]
+    # for pairwise experiment grouping, ensure stops=targets=lifespans
+    lifespan_values: list[int] = data["sim_logic"]["lifespan"]["values"]
+    experiment_grouping: str = data["sim_logic"]["experiment_grouping"]["grouping_method"]
     if len(lifespan_values) == 0:
-        raise ValueError("Lifespan values array must be non-empty for pairwise lifespan grouping")
-    if lifespan_grouping == "pairwise" and (len(stop_values) != len(target_values)) and (len(stop_values) != len(lifespan_values)):
-        raise ValueError("Stop, target, and lifespan values arrays must be the same size for pairwise lifespan grouping")
+        raise ValueError("Lifespan values array must be non-empty for pairwise experiment grouping")
+    if experiment_grouping == "pairwise" and (len(stop_values) != len(target_values)) and (len(stop_values) != len(lifespan_values)):
+        raise ValueError("Stop, target, and lifespan values arrays must be the same size for pairwise experiment grouping")
 
 def data_validation(data: dict) -> None:
     
@@ -96,7 +108,7 @@ def data_validation(data: dict) -> None:
 def timeframe_validation(data: dict) -> None:
     
     # all timeframes are unique and non-negative
-    timeframes = data["timeframes"]["values"]
+    timeframes = data["data"]["timeframes"]["values"]
     if len(timeframes) != len(set(timeframes)):
         raise ValueError("Timeframes must be unique")
     if any(tf <= 0 for tf in timeframes):
@@ -104,14 +116,14 @@ def timeframe_validation(data: dict) -> None:
 
 def computational_feasibility(data: dict) -> None:
     
-    # calculate total number of experiments
-    stop_target_grouping: str = data["trading"]["conditions"]["stop_target_grouping"]
-    lifespan_grouping: str = data["trading"]["conditions"]["lifespan_grouping"]
+    # calculate total number of experiments (method is nested under each grouping object)
+    stop_target_grouping: str = data["sim_logic"]["stop_target_grouping"]["grouping_method"]
+    experiment_grouping: str = data["sim_logic"]["experiment_grouping"]["grouping_method"]
 
     # get arrays
     stop_values: list[float] = data["trading"]["stop_loss"]["values"]
     target_values: list[float] = data["trading"]["take_profit"]["values"]
-    lifespan_values: list[int] = data["trading"]["lifespan"]["values"]
+    lifespan_values: list[int] = data["sim_logic"]["lifespan"]["values"]
 
     # calculate number of experiments per timeframe
     if stop_target_grouping == "pairwise":
@@ -119,16 +131,16 @@ def computational_feasibility(data: dict) -> None:
     else:
         stop_target_pairs = len(stop_values) * len(target_values)
 
-    if lifespan_grouping == "pairwise":
+    if experiment_grouping == "pairwise":
         if len(lifespan_values) != stop_target_pairs:
-            raise ValueError("Incompatible lifespan grouping")
+            raise ValueError("Incompatible experiment grouping")
 
         total_experiments = stop_target_pairs
     else:
         total_experiments = stop_target_pairs * len(lifespan_values)
 
     # find number of total experiments on all timeframes
-    if data["timeframes"]["style"] == "independent":
-        total_experiments *= len(data["timeframes"]["values"])
+    if data["data"]["timeframes"]["style"] == "independent":
+        total_experiments *= len(data["data"]["timeframes"]["values"])
 
     

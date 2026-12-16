@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "type": {
+            "type": "string",
+            "enum": ["after_signal", "after_bar"]
+        },
+        "signal_source": {
+            "type": "string"
+        },
+        "source": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "type",
+        "signal_source",
+        "source"
+    ],
+    "additionalProperties": false
+}

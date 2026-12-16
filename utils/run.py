@@ -5,7 +5,6 @@ import json
 import sys
 import os
 import glob
-import pyarrow as pa
 import numpy as np
 
 # function imports
@@ -23,7 +22,6 @@ def main(json_path: str):
     # open json file
     with open(json_path, "r") as f:
         spec_json = json.load(f)
-    #pprint.pprint(data)
 
     # validate all JSON against schemas
     try:
@@ -42,7 +40,7 @@ def main(json_path: str):
         sys.exit(1)
 
     # assign subdicts
-    signal: dict = spec_json["signal"]
+    signal: dict = spec_json["trading"]["signal"]
 
     # create main folder. append a _N if test already exists
     main_path: str = f"output/{signal["name"]}"

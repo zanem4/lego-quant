@@ -1,6 +1,14 @@
 {
     "type": "object",
     "properties": {
+        "signal": {
+            "type": "object",
+            "$ref": "../trading/signal.schema.json"
+        },
+        "entries": {
+            "type": "object",
+            "$ref": "../trading/entries.schema.json"
+        },
         "stop_loss": { 
             "type": "object",
             "$ref": "../trading/stop_loss.schema.json" 
@@ -8,26 +16,13 @@
         "take_profit": { 
             "type": "object",
             "$ref": "../trading/take_profit.schema.json" 
-        },
-        "lifespan": { 
-            "type": "object",
-            "$ref": "../trading/lifespan.schema.json" 
-        },
-        "conditions": { 
-            "type": "object",
-            "$ref": "../trading/conditions.schema.json" 
-        },
-        "financials": { 
-            "type": "object",
-            "$ref": "../trading/financials.schema.json" 
         }
     },
     "required": [
+        "signal",
+        "entries",
         "stop_loss",
-        "take_profit",
-        "lifespan",
-        "conditions",
-        "financials"
+        "take_profit"
     ],
     "additionalProperties": false
 }

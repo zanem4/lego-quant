@@ -1,0 +1,21 @@
+{
+    "type": "object",
+    "properties": {
+        "lifespan_source": {
+            "type": "string"
+        },
+        "stop_target_source": {
+            "type": "string"
+        },
+        "grouping_method": {
+            "type": "string",
+            "enum": ["pairwise", "cartesian"]
+        }
+    },
+    "required": [
+        "lifespan_source",
+        "stop_target_source",
+        "grouping_method"
+    ],
+    "additionalProperties": false
+}
