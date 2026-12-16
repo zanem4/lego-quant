@@ -48,8 +48,6 @@ def calculate_feature(dag, spec_json, main, requirements, node) -> np.ndarray:
             continue  # never pass raw source into the fn
         if name in params:
             kwargs[name] = params[name]
-        elif name in main:
-            kwargs[name] = main[name]
         else:
             raise ValueError(f"Parameter {name} not found in main or params")
 

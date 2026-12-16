@@ -31,8 +31,8 @@
         },
         "smoothing": {
             "type": "string",
-            "enum": ["none", "sma", "ema", "wma", "rma"],
-            "default": "none"
+            "enum": ["sma", "ema", "rma"],
+            "default": "rma"
         }
     },
     "required": ["period", "source", "smoothing"],

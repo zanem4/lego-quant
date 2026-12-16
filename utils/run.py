@@ -14,6 +14,7 @@ from semantic_validation import semantic_validation
 from dag import generate_dag
 from get_data import get_data
 from calculate_features import calculate_feature
+from signal_instances import signal_instances
 
 def main(json_path: str):
     
@@ -98,7 +99,10 @@ def executor(dag: dict, spec_json: dict):
 
         # determine signal instances
         elif node in dag["groups"]["signal"]:
-            pass
+            
+            # find signal instances (trading signals)
+            main[node]: np.ndarray = signal_instances(dag, spec_json, main, requirements, node)
+            print(f"{node}: {main[node][:50]}...\n")
 
         # execute trade at signal instances
         elif node in dag["groups"]["trading"]:
