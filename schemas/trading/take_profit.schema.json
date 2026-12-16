@@ -3,7 +3,7 @@
     "properties": {
         "type": {
             "type": "string",
-            "enum": ["atr_multiplier", "fixed_amount"]
+            "enum": ["relative", "absolute"]
         },
         "source": {
             "type": "string"
@@ -11,6 +11,10 @@
         "relative_to": {
             "type": "string",
             "enum": ["entries"]
+        },
+        "direction_source": {
+            "type": "string",
+            "enum": ["entry_indices"]
         },
         "values": {
             "type": "array",
@@ -60,6 +64,7 @@
         "type",
         "source",
         "relative_to",
+        "direction_source",
         "values"
     ],
     "additionalProperties": false

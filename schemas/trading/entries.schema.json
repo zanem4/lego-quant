@@ -5,6 +5,11 @@
             "type": "string",
             "enum": ["after_signal", "after_bar"]
         },
+        "offset": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+        },
         "signal_source": {
             "type": "string"
         },
@@ -15,7 +20,8 @@
     "required": [
         "type",
         "signal_source",
-        "source"
+        "source",
+        "offset"
     ],
     "additionalProperties": false
 }

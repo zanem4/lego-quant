@@ -15,7 +15,7 @@ from get_data import get_data
 from calculate_features import calculate_feature
 from signal_instances import signal_instances
 from sim_trades import simulate_trades
-from exits import handle_exits
+from trading_instances import trading_instances
 
 def main(json_path: str):
     
@@ -105,14 +105,8 @@ def executor(dag: dict, spec_json: dict):
         # execute trade at signal instances
         elif node in dag["groups"]["trading"]:
             
-            # handle stops/targets
-            main[node]: np.ndarray = handle_exits(spec_json, inputs, node)
-    
-        # after each part of order, assert that all parts of main are equal length
-        lengths: list[int] = [len(value) for value in main.values()]
-        if len(set(lengths)) > 1:
-            raise ValueError(f"Main parts are not equal length: {lengths}")
-        print(f"Done with {node}. Main length: {lengths[0]}\n")
+            # handle trading instances
+            main[node] = trading_instances(spec_json, inputs, node)
 
     # once order completed (self-verifies), simulate trades
     results = simulate_trades(spec_json, main)

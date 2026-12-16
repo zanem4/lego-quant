@@ -52,6 +52,9 @@ def trading_validation(data: dict) -> None:
         )
     if entries["source"] not in columns:
         raise NameError(f"entries.source {entries['source']} is not a data column")
+    # offset is bars after the signal; must be non-negative
+    if entries["offset"] < 0:
+        raise ValueError("entries.offset must be >= 0")
 
     # check stops
     stop_type: str = data["trading"]["stop_loss"]["type"]
