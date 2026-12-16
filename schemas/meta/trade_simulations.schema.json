@@ -1,0 +1,23 @@
+{
+    "type": "object",
+    "properties": {
+        "lifespan": {
+            "type": "object",
+            "$ref": "../trade_simulations/lifespan.schema.json"
+        },
+        "financials": {
+            "type": "object",
+            "$ref": "../trade_simulations/financials.schema.json"
+        },
+        "conditions": {
+            "type": "object",
+            "$ref": "../trade_simulations/conditions.schema.json"
+        }
+    },
+    "required": [
+        "lifespan",
+        "financials",
+        "conditions"
+    ],
+    "additionalProperties": false
+}

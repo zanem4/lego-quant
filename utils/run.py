@@ -15,6 +15,8 @@ from dag import generate_dag
 from get_data import get_data
 from calculate_features import calculate_feature
 from signal_instances import signal_instances
+from sim_trades import simulate_trades
+from exits import handle_exits
 
 def main(json_path: str):
     
@@ -81,7 +83,7 @@ def executor(dag: dict, spec_json: dict):
             src for src, dst in dag["edges"] 
             if dst == node
         ]
-        main_subset: dict = {req: main[req] for req in requirements}
+        inputs: dict = {req: main[req] for req in requirements}
 
         # get col from bar data
         if node in dag["groups"]["data"]:
@@ -92,19 +94,30 @@ def executor(dag: dict, spec_json: dict):
         elif node in dag["groups"]["features"]:
 
             # calculate feature
-            main[node]: np.ndarray = calculate_feature(spec_json, main_subset, node)
+            main[node]: np.ndarray = calculate_feature(spec_json, inputs, node)
             print(f"{node}: {main[node][:50]}...\n")
 
         # determine signal instances
         elif node in dag["groups"]["signal"]:
             
             # find signal instances (trading signals)
-            main[node]: np.ndarray = signal_instances(spec_json, main_subset, node)
+            main[node]: np.ndarray = signal_instances(spec_json, inputs)
             print(f"{node}: {main[node][:50]}...\n")
 
         # execute trade at signal instances
         elif node in dag["groups"]["trading"]:
-            pass
+            
+            # handle stops/targets
+            main[node]: np.ndarray = handle_exits(spec_json, inputs, node)
+    
+        # after each part of order, assert that all parts of main are equal length
+        lengths: list[int] = [len(value) for value in main.values()]
+        if len(set(lengths)) > 1:
+            raise ValueError(f"Main parts are not equal length: {lengths}")
+        print(f"Done with {node}. Main length: {lengths[0]}\n")
+
+    # once order completed (self-verifies), simulate trades
+    results = simulate_trades(spec_json, main)
 
 if __name__ == "__main__":
     main(sys.argv[1])

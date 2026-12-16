@@ -10,12 +10,12 @@
         "default_risk_pct": { 
             "type": "number",
             "minimum": 0.1,
-            "maximum": 50.0,
+            "maximum": 10.0,
             "default": 1.0
         },
         "round_trip_commission": { 
             "type": "number",
-            "minimum": 0.0,
+            "minimum": 0.1,
             "maximum": 10.0,
             "default": 5.0
         },

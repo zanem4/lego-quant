@@ -6,7 +6,7 @@ import importlib
 import os
 import inspect
 
-def signal_instances(spec_json: dict, main_subset: dict, node: str) -> np.ndarray:
+def signal_instances(spec_json: dict, inputs: dict) -> np.ndarray:
 
     # name lives on signal; params maps role → feature key in main
     base_function: str = spec_json["signal"]["name"]
@@ -23,9 +23,9 @@ def signal_instances(spec_json: dict, main_subset: dict, node: str) -> np.ndarra
         if name not in params:
             raise ValueError(f"Parameter {name} not found in signal params")
         key = params[name]
-        if key not in main_subset:
-            raise ValueError(f"Feature {key} not found in main subset")
-        kwargs[name] = main_subset[key]
+        if key not in inputs:
+            raise ValueError(f"Feature {key} not found in inputs")
+        kwargs[name] = inputs[key]
 
     # call function
     return function(**kwargs)
