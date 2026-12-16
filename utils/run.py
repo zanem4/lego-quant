@@ -76,6 +76,15 @@ def executor(dag: dict, spec_json: dict):
 
     for node in dag["order"]:
 
+        # get feature reqs from inbound edges
+        requirements: list[str] = []
+        for edge in dag["edges"]:
+            if edge[1] == node:
+                requirements.append(edge[0])
+
+        # assert all requirements already in main dict
+        assert all(req in main.keys() for req in requirements), f"Requirement {requirements} not found in main"
+
         # get col from bar data
         if node in dag["groups"]["data"]:
             index: int = col_map[node]
@@ -83,25 +92,16 @@ def executor(dag: dict, spec_json: dict):
 
         # calculate feature
         elif node in dag["groups"]["features"]:
-            
-            # get feature reqs from inbound edges
-            requirements: list[str] = []
-            for edge in dag["edges"]:
-                if edge[1] == node:
-                    requirements.append(edge[0])
-            
-            # assert all requirements already in main dict
-            assert all(req in main.keys() for req in requirements), f"Requirement {requirements} not found in main"
 
             # calculate feature
-            main[node]: np.ndarray = calculate_feature(dag, spec_json, main, requirements, node)
+            main[node]: np.ndarray = calculate_feature(spec_json, main, requirements, node)
             print(f"{node}: {main[node][:50]}...\n")
 
         # determine signal instances
         elif node in dag["groups"]["signal"]:
             
             # find signal instances (trading signals)
-            main[node]: np.ndarray = signal_instances(dag, spec_json, main, requirements, node)
+            main[node]: np.ndarray = signal_instances(spec_json, main, requirements, node)
             print(f"{node}: {main[node][:50]}...\n")
 
         # execute trade at signal instances

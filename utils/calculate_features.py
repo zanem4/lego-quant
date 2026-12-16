@@ -26,7 +26,7 @@ def resolve_source(src, main: dict) -> dict:
         return {role: main[col] for role, col in src.items()}
     raise TypeError(f"unsupported source type: {type(src)}")
 
-def calculate_feature(dag, spec_json, main, requirements, node) -> np.ndarray:
+def calculate_feature(spec_json, main, requirements, node) -> np.ndarray:
     
     # resolve base function & parameters from spec JSON for feature
     base_function: str = spec_json["features"][node]["function"]
@@ -38,7 +38,8 @@ def calculate_feature(dag, spec_json, main, requirements, node) -> np.ndarray:
     sig: inspect.Signature = inspect.signature(function)
 
     # resolve source shape → series / role arrays first
-    kwargs: dict = resolve_source(params["source"], main)
+    subset: dict = {req: main[req] for req in requirements}
+    kwargs: dict = resolve_source(params["source"], subset)
 
     # fill remaining signature params from JSON params or main
     for name in sig.parameters:

@@ -5,3 +5,5 @@
 /tests/
 /utils/__pycache__/
 /features/__pycache__/
+/signals/__pycache__/
+/__pycache__/
