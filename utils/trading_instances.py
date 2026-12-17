@@ -1,4 +1,4 @@
-# exits
+# entry, stop, target basics
 
 # imports
 import numpy as np
@@ -8,38 +8,62 @@ def trading_instances(spec_json, inputs, node):
     # if entries, get open bar after offset
     if node == "entries":
 
-        # get offset and signal instances, direction-aware
+        # get offset; signal_source is sparse {signal_indices, signals}
         offset: int = spec_json["trading"]["entries"]["offset"]
-        signal_array: np.ndarray = inputs[spec_json["trading"]["entries"]["signal_source"]]
-        
-        # signal is where != 0, then add offset for next bar trading
-        indices: np.ndarray = np.flatnonzero(signal_array != 0) + offset
+        sig: dict = inputs[spec_json["trading"]["entries"]["signal_source"]]
+        open_: np.ndarray = inputs[spec_json["trading"]["entries"]["source"]]
+        time_: np.ndarray = inputs[spec_json["trading"]["entries"]["time_source"]]
 
-        # also return entry prices (open at indices)
-        entry_prices: np.ndarray = inputs[spec_json["trading"]["entries"]["source"]][indices]
+        # entry bar = signal bar + offset; direction from signal bar (±1)
+        raw: np.ndarray = sig["signal_indices"]
+        direction: np.ndarray = sig["signals"]
+        indices: np.ndarray = raw + offset
+
+        # bound against full bar series length, not signal dict
+        valid: np.ndarray = indices < len(open_)
+        raw, indices, direction = raw[valid], indices[valid], direction[valid]
+
+        # entry prices & times at entry bars
+        entry_prices: np.ndarray = open_[indices].astype(np.float32)
+        entry_times: np.ndarray = time_[indices].astype(np.int64)
+
+        # validate lengths and return
+        assert len(indices) == len(entry_prices) == len(entry_times) == len(direction), "Mismatch in entry indices, prices, times, and directions"
         return {
             "entry_indices": indices,
-            "entry_prices": entry_prices
+            "entry_prices": entry_prices,
+            "entry_times": entry_times,
+            "direction": direction
         }
 
-    elif node == "stop_loss":
+    # stop/target unit only, distance value is experiment-dependent
+    elif node == "stop_loss" or node == "take_profit":
 
-        # get relative to str and values
-        relative_to: str = spec_json["trading"]["stop_loss"]["relative_to"]
-        rel_values: np.ndarray = inputs[relative_to]["entry_prices"]
+        # get stop/target type
+        exit_type: str = spec_json["trading"][node]["type"]
 
-        # get stop_values and offset type
-        stop_offset_type: str = spec_json["trading"]["stop_loss"]["offset_type"]
-        stop_values: np.ndarray = spec_json["trading"]["stop_loss"]["values"]
+        # if relative, get relative stop/target unit
+        if exit_type == "relative":
 
-        # if relative, get direction array and relative price
-        if stop_offset_type == "relative":
-            direction_source: str = spec_json["trading"]["stop_loss"]["direction_source"]
-            direction_array: np.ndarray = inputs["entries"][direction_source]
+            # relative source
+            src = inputs[spec_json["trading"][node]["source"]]
 
-    elif node == "take_profit":
+            # what the source is relative to (actual array)
+            entries = inputs[spec_json["trading"][node]["relative_to"]]
 
-        pass
+            # which direction to use
+            key = spec_json["trading"][node]["direction_source"]
+
+            # index and return
+            idx = entries[key]
+            return src[idx].astype(np.float32)  # (n_trades,)
+
+        # if absolute, get absolute stop unit value(s)
+        elif exit_type == "absolute":
+            return np.asarray(spec_json["trading"][node]["values"]).astype(np.float16)
+
+        else:
+            raise ValueError(f"Invalid stop/target type: {exit_type}")
 
     else:
         raise ValueError(f"Invalid trading node: {node}")

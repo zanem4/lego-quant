@@ -26,4 +26,13 @@ def crossing(feature_1: np.ndarray, feature_2: np.ndarray) -> np.ndarray:
         )
     )
 
-    return out
+    # indices: bar positions in larger ohlc array
+    signal_indices: np.ndarray = np.flatnonzero(out != 0).astype(np.int32)
+
+    # signals: {-1, 1} array of longs/shorts
+    signals: np.ndarray = out[signal_indices] # already int8 at pre-allocation
+
+    return {
+        "signal_indices": signal_indices,
+        "signals": signals
+    }

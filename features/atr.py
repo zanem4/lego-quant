@@ -32,7 +32,7 @@ def atr(high: np.ndarray, low: np.ndarray, close: np.ndarray, period: int, smoot
     else:
         raise ValueError(f"Invalid smoothing method: {smoothing}")
 
-    return np.round(atr, 5)
+    return np.round(atr, 5).astype(np.float32)
 
 def ema(series: np.ndarray, period: int) -> np.ndarray:
     # thin wrapper: ensure float64 contiguous for numba

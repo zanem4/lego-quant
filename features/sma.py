@@ -13,7 +13,7 @@ def sma(series: np.ndarray, period: int) -> np.ndarray:
     ) / period # divide by period to get average
 
     # pad leading edge
-    padded: np.ndarray = np.empty(len(series), dtype=np.float64)
+    padded: np.ndarray = np.empty(len(series), dtype=np.float32)
     padded[:period-1] = np.nan
     padded[period-1:] = out
 

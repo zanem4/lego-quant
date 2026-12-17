@@ -14,7 +14,7 @@ from dag import generate_dag
 from get_data import get_data
 from calculate_features import calculate_feature
 from signal_instances import signal_instances
-from sim_trades import simulate_trades
+from sim_logic import sim_logic_instances
 from trading_instances import trading_instances
 
 def main(json_path: str):
@@ -82,6 +82,9 @@ def executor(dag: dict, spec_json: dict):
             if dst == node
         ]
         inputs: dict = {req: main[req] for req in requirements}
+        # summarize inbound deps without dumping full arrays
+        if inputs:
+            results_printer(f"{node} ← inputs", inputs)
 
         # get col from bar data
         if node in dag["groups"]["data"]:
@@ -93,23 +96,50 @@ def executor(dag: dict, spec_json: dict):
 
             # calculate feature
             main[node]: np.ndarray = calculate_feature(spec_json, inputs, node)
-            print(f"{node}: {main[node][:50]}...\n")
+            results_printer(node, main[node])
 
         # determine signal instances
         elif node in dag["groups"]["signal"]:
             
             # find signal instances (trading signals)
-            main[node]: np.ndarray = signal_instances(spec_json, inputs)
-            print(f"{node}: {main[node][:50]}...\n")
+            main[node]: dict[str, np.ndarray] = signal_instances(spec_json, inputs)
+            results_printer(node, main[node])
 
         # execute trade at signal instances
         elif node in dag["groups"]["trading"]:
             
-            # handle trading instances
+            # handle trading entries, stops, targets
             main[node] = trading_instances(spec_json, inputs, node)
+            results_printer(node, main[node])
 
-    # once order completed (self-verifies), simulate trades
-    results = simulate_trades(spec_json, main)
+        elif node in dag["groups"]["sim_logic"]:
+            
+            # handle stop/target grouping, experiment grouping
+            main[node] = sim_logic_instances(spec_json, inputs, node)
+            results_printer(node, main[node])
+
+def _arr_summary(a: np.ndarray, n: int = 3) -> str:
+    # short head/tail so full-bar arrays don't flood the terminal
+    if a.size <= 2 * n:
+        body = np.array2string(a, separator=" ")
+    else:
+        body = f"{a[:n]} ... {a[-n:]}"
+    return f"{body}  shape={a.shape} dtype={a.dtype}"
+
+def results_printer(node: str, results: np.ndarray | dict, indent: int = 0) -> None:
+    # one field per line; recurse into nested dicts
+    pad = "  " * indent
+    print(f"\n{pad}[{node}]")
+    if isinstance(results, np.ndarray):
+        print(f"{pad}  {_arr_summary(results)}")
+        return
+    for k, v in results.items():
+        if isinstance(v, np.ndarray):
+            print(f"{pad}  {k}: {_arr_summary(v)}")
+        elif isinstance(v, dict):
+            results_printer(k, v, indent + 1)
+        else:
+            print(f"{pad}  {k}: {v}")
 
 if __name__ == "__main__":
     main(sys.argv[1])

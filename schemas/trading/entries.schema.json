@@ -13,6 +13,10 @@
         "signal_source": {
             "type": "string"
         },
+        "time_source": {
+            "type": "string",
+            "enum": ["time", "bar"]
+        },
         "source": {
             "type": "string"
         }
@@ -21,6 +25,7 @@
         "type",
         "signal_source",
         "source",
+        "time_source",
         "offset"
     ],
     "additionalProperties": false

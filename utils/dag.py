@@ -3,7 +3,6 @@
 # imports
 from graphlib import TopologicalSorter
 from pathlib import Path
-
 from graphviz import Digraph #pyright: ignore
 
 
@@ -52,18 +51,21 @@ def generate_dag(data: dict, out_path: str | None = None) -> list:
 
     # entries ← signal series + price column (e.g. open)
     e = data["trading"]["entries"]
-    ts.add("entries", e["signal_source"], e["source"])
+    ts.add("entries", e["signal_source"], e["source"], e["time_source"])
     groups["trading"].add("entries")
     groups["data"].add(e["source"])
+    groups["data"].add(e["time_source"])
     edges.append((e["signal_source"], "entries"))
     edges.append((e["source"], "entries"))
+    edges.append((e["time_source"], "entries"))
 
-    # stop/take ← feature source (ATR) + relative_to (entries)
+    # stop/take ← relative_to (entries) + optional source feature (e.g. ATR)
     for leg in ("stop_loss", "take_profit"):
         t = data["trading"][leg]
         groups["trading"].add(leg)
         preds: list[str] = [t["relative_to"]]
-        if t["type"] == "atr_multiplier":
+        # wire source whenever present (relative/absolute ATR, not "none")
+        if t.get("source") and t["source"] != "none":
             preds.append(t["source"])
         ts.add(leg, *preds)
         for p in preds:

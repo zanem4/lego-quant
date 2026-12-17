@@ -47,7 +47,7 @@
             "if": {
                 "properties": {
                     "type": {
-                        "enum": ["fixed_amount"]
+                        "enum": ["absolute"]
                     }
                 }
             },
