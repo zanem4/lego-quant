@@ -54,9 +54,9 @@ def trading_instances(spec_json, inputs, node):
             # which direction to use
             key = spec_json["trading"][node]["direction_source"]
 
-            # index and return
+            # index and return (-1 to avoid lookahead)
             idx = entries[key]
-            return src[idx].astype(np.float32)  # (n_trades,)
+            return src[idx - 1].astype(np.float32)  # (n_trades,)
 
         # if absolute, get absolute stop unit value(s)
         elif exit_type == "absolute":

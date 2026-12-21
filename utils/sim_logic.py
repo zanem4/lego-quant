@@ -2,6 +2,7 @@
 
 # imports
 import numpy as np
+import itertools
 
 def sim_logic_instances(spec_json, inputs, node):
     
@@ -9,40 +10,45 @@ def sim_logic_instances(spec_json, inputs, node):
     if node == "stop_target_grouping":
         grouping_method: str = spec_json["sim_logic"]["stop_target_grouping"]["grouping_method"]
 
-        # pairwise, return value tuples
+        # JSON multiplier lists (pairing is always over these, not ATR units)
+        mult_s = spec_json["trading"]["stop_loss"]["values"]
+        mult_t = spec_json["trading"]["take_profit"]["values"]
+        stop_type = spec_json["trading"]["stop_loss"]["type"]
+        target_type = spec_json["trading"]["take_profit"]["type"]
+
+        # pairwise zip vs cartesian product of multipliers
         if grouping_method == "pairwise":
-            groups: dict = {}
-            
-            # pair values together if relative/absolute
-            if spec_json["trading"]["stop_loss"]["type"] == "relative_multiplier" and spec_json["trading"]["take_profit"]["type"] == "relative_multiplier":
-                stop_values: np.ndarray = inputs["stop_loss"]
-                target_values: np.ndarray = inputs["take_profit"]
-
-                # multiply values as pairwise product
-                for stop in spec_json["trading"]["stop_loss"]["values"]:
-                    for target in spec_json["trading"]["take_profit"]["values"]:
-                        groups[f"s{stop}_t{target}"] = np.column_stack(
-                            (np.round(stop * stop_values, 5), np.round(target * target_values, 5))
-                        ).astype(np.float32)
-
-            else:
-                stop_values: np.ndarray = spec_json["trading"]["stop_loss"]["values"]
-                target_values: np.ndarray = spec_json["trading"]["take_profit"]["values"]
-
-                # return values directly in shape of trade array
-                n_trades: int = len(inputs["stop_loss"])
-                assert len(stop_values) == len(target_values), "Mismatch in trade size"
-                for idx in range(len(stop_values)):
-                    stop_val = stop_values[idx]
-                    target_val = target_values[idx]
-                    groups[f"s{stop_val}_t{target_val}"] = np.full((n_trades, 2), (stop_val, target_val), dtype=np.float32)
-
-            return groups
-
+            assert len(mult_s) == len(mult_t), "Mismatch in pairwise stop/target multipliers"
+            pairs = pairwise_pairs(mult_s, mult_t)
         elif grouping_method == "cartesian":
-            pass
+            # FIX LATER: this is a cartesian not pairwise
+            # # multiply values as pairwise product
+            #     for stop in spec_json["trading"]["stop_loss"]["values"]:
+            #         for target in spec_json["trading"]["take_profit"]["values"]:
+            #             groups[f"s{stop}_t{target}"] = np.column_stack(
+            #                 (np.round(stop * stop_values, 5), np.round(target * target_values, 5))
+            #             ).astype(np.float32)
+            pairs = cartesian_product(mult_s, mult_t)
         else:
             raise ValueError(f"Invalid stop target grouping method: {grouping_method}")
+
+        groups: dict = {}
+        # both legs relative: scale per-trade ATR units; else treat as absolute distances
+        both_relative = (
+            stop_type == "relative_multiplier" and target_type == "relative_multiplier"
+        )
+        if both_relative:
+            atr_s = inputs["stop_loss"]
+            atr_t = inputs["take_profit"]
+            for ms, mt in pairs:
+                groups[f"s{ms}_t{mt}"] = relative_pair(ms, mt, atr_s, atr_t)
+        else:
+            # absolute: same distance every trade
+            n_trades: int = len(inputs["stop_loss"])
+            for ms, mt in pairs:
+                groups[f"s{ms}_t{mt}"] = absolute_pair(ms, mt, n_trades)
+
+        return groups
 
     # experiment grouping
     elif node == "experiment_grouping":
@@ -76,3 +82,21 @@ def sim_logic_instances(spec_json, inputs, node):
 
     else:
         raise ValueError(f"Invalid sim logic node: {node}")
+
+def cartesian_product(array1, array2):
+    # all stop x target combinations
+    return itertools.product(array1, array2)
+
+def pairwise_pairs(array1, array2):
+    # i-th stop with i-th target
+    return zip(array1, array2)
+
+def relative_pair(ms, mt, atr_s, atr_t):
+    # multiplier × per-trade ATR unit
+    return np.column_stack(
+        (np.round(ms * atr_s, 5), np.round(mt * atr_t, 5))
+    ).astype(np.float32)
+
+def absolute_pair(ms, mt, n_trades):
+    # same distance on every trade
+    return np.full((n_trades, 2), (ms, mt), dtype=np.float32)
