@@ -59,9 +59,9 @@ def trading_validation(data: dict) -> None:
     # check stops
     stop_type: str = data["trading"]["stop_loss"]["type"]
     stop_source: str = data["trading"]["stop_loss"]["source"]
-    if stop_type == "atr_multiplier" and stop_source not in feature_names:
+    if stop_type == "relative_multiplier" and stop_source not in feature_names:
         raise NameError(f"ATR is not defined for an ATR-based stop loss")
-    if stop_type == "atr_multiplier" and features[stop_source]["function"] != "atr":
+    if stop_type == "relative_multiplier" and features[stop_source]["function"] != "atr":
         raise NameError(f"Stop source {stop_source} must be an ATR feature")
     if data["trading"]["stop_loss"]["relative_to"] != "entries":
         raise NameError("stop_loss.relative_to must be entries")

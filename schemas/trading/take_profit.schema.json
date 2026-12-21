@@ -3,7 +3,7 @@
     "properties": {
         "type": {
             "type": "string",
-            "enum": ["relative", "absolute"]
+            "enum": ["relative_multiplier", "absolute"]
         },
         "source": {
             "type": "string"
@@ -30,7 +30,7 @@
             "if": {
                 "properties": {
                     "type": {
-                        "enum": ["atr_multiplier"]
+                        "enum": ["relative_multiplier"]
                     }
                 }
             },

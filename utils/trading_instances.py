@@ -43,7 +43,7 @@ def trading_instances(spec_json, inputs, node):
         exit_type: str = spec_json["trading"][node]["type"]
 
         # if relative, get relative stop/target unit
-        if exit_type == "relative":
+        if exit_type == "relative_multiplier":
 
             # relative source
             src = inputs[spec_json["trading"][node]["source"]]
